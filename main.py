@@ -2,7 +2,7 @@ from ultralytics import YOLO
 import cv2 
 import cvzone
 import math
-
+from sort import *
 cap = cv2.VideoCapture("videos/car.mp4")   #you may use video file also here instead of 0 -> not need to cap.set()
 
 model = YOLO("yolo-Weights/yolov8n.pt")
@@ -13,10 +13,11 @@ classNames = ["person","bicycle","car","motorcycle","airplane","bus","train","tr
               "wine glass","cup","fork","knife","spoon","bowl","banana","apple","sandwich","orange","broccoli","carrot","hot dog","pizza","donut","cake",
               "chair","couch","potted plant","bed","dining table","toilet","tv","laptop","mouse","remote","keyboard","cell phone","microwave","oven","toaster","sink","refrigerator",
               "book","clock","vase","scissors","teddy bear","hair drier","toothbrush"]
-
+mask = cv2.imread("mask.png")
 while True:
     sucess, img = cap.read()
-    results = model(img, stream=True)
+    imgRegion = cv2.bitwise_and(img, mask)
+    results = model(imgRegion, stream=True)
     for r in results:
         boxes = r.boxes
         for box in boxes:
@@ -40,5 +41,6 @@ while True:
                 cvzone.putTextRect(img, f'{current_class} {conf}', (max(0,x1), max(35,y1)), scale=1.5, thickness=2, offset=3)
                 cvzone.cornerRect(img, (x1, y1, w, h),l=9)     #l=9 means the bounding box will have stylish corners of 9px length.
                 #offset- controls the **padding (gap)** between the text and the surrounding rectangle background
-    cv2.imshow("Image", img)
+    
+    cv2.imshow("Image Region", imgRegion)
     cv2.waitKey(1)
