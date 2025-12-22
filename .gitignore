@@ -5,4 +5,3 @@ __pycache__/
 videos/
 yolo-weights/
 .env
-counter.png

@@ -17,13 +17,17 @@ classNames = ["person","bicycle","car","motorcycle","airplane","bus","train","tr
 mask = cv2.imread("mask.png")
 
 #tracker
-tracker = Sort(max_age = 20, min_hits = 1, iou_threshold=0.3)
+tracker = Sort(max_age = 20, min_hits = 3, iou_threshold=0.3)
 totalCoount = [] #to store unique IDs
 limits = [385, 370, 1053, 370]  #x1,y1,x2,y2
 
 while True:
     sucess, img = cap.read()
     imgRegion = cv2.bitwise_and(img, mask)
+
+    imgGraphics = cv2.imread("counter.png", cv2.IMREAD_UNCHANGED)
+    img = cvzone.overlayPNG(img, imgGraphics, (-50,-160))
+
     results = model(imgRegion, stream=True)
 
     detections=np.empty((0, 5))
@@ -45,7 +49,7 @@ while True:
             cls = int(box.cls[0])
             current_class = classNames[cls]
 
-            if ((current_class in ["car", "truck", "bus"] and conf > 0.3) or (current_class == "motorcycle" and conf > 0.2)):
+            if (current_class in ["car", "truck", "bus"] and conf > 0.3):
 
                 # cvzone.putTextRect(img, f'{current_class} {conf}', (max(0,x1), max(35,y1)), scale=1.5, thickness=2, offset=3) # only keep id numbers
                 # cvzone.cornerRect(img, (x1, y1, w, h), l=9)
@@ -69,7 +73,7 @@ while True:
             offset=3
         )
         cx,cy = x1 + w // 2, y1 + h // 2
-        cv2.circle(img, (cx, cy), 5, (255, 0, 255), cv2.FILLED)
+        cv2.circle(img, (cx, cy), 2, (255, 0, 255), cv2.FILLED)
 
         if limits[0] < cx < limits[2] and limits[1] - 15 < cy < limits[3] + 15:
             if totalCoount.count(id) == 0:
@@ -77,8 +81,9 @@ while True:
                 cv2.line(img, (limits[0], limits[1]), (limits[2], limits[3]), (0, 255, 0), 5) # change line color when counted
                 # totalCoount += 1 #but same id can be counted multiple times
             
-    cvzone.putTextRect(img, f'Count: {len(totalCoount)}', (50, 50), scale=2, thickness=3, offset=10)
- 
-    #cv2.imshow("Image Region", imgRegion)
+    #cvzone.putTextRect(img, f'Count: {len(totalCoount)}', (50, 50), scale=2, thickness=3, offset=10)
+    cv2.putText(img, str(len(totalCoount)), (250, 95), cv2.FONT_HERSHEY_PLAIN, 4, (50, 50, 255), 8)
+
+    # cv2.imshow("Image Region", imgRegion)
     cv2.imshow("Image", img)
     cv2.waitKey(0)
